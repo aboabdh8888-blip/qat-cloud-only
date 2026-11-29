@@ -1,4 +1,6 @@
 const express = require("express");
+const fs = require("fs");
+const path = require("path");
 const { Pool } = require("pg");
 const cors = require("cors");
 
@@ -16,6 +18,13 @@ function auth(req, res, next) {
 }
 
 app.get("/health", (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
+
+// الصفحة الرئيسية: نخدم واجهة النظام من نفس السيرفر (رابط واحد فقط، بدون GitHub Pages)
+app.get("/", (req, res) => {
+  const f = path.join(__dirname, "index.html");
+  if (fs.existsSync(f)) return res.sendFile(f);
+  return res.status(404).send("index.html غير موجود داخل الحاوية - تأكد أن Dockerfile ينسخ كل الملفات (COPY . .) وأن index.html مرفوع في المستودع");
+});
 
 app.get("/api/state", auth, async (req, res) => {
   const system_id = req.query.system_id || req.headers["x-system-id"];
