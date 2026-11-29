@@ -1,4 +1,3 @@
-
 const express = require("express");
 const { Pool } = require("pg");
 const cors = require("cors");
@@ -29,7 +28,7 @@ app.get("/api/state", auth, async (req, res) => {
 });
 
 app.post("/api/state", auth, async (req, res) => {
-  const system_id = req.body.system_id || req.headers['x-system-id'];
+  const system_id = req.body.system_id || req.headers['x-system-id'] || req.query.system_id;
   const { data } = req.body;
   if (!system_id || data === undefined) return res.status(400).json({ error: "missing system_id/data" });
   try {
@@ -48,4 +47,3 @@ app.post("/api/state", auth, async (req, res) => {
 
 const PORT = process.env.PORT || 8080;
 app.listen(PORT, () => console.log("QAT cloud-only server on " + PORT));
-
