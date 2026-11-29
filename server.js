@@ -19,11 +19,15 @@ function auth(req, res, next) {
 
 app.get("/health", (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
 
-// الصفحة الرئيسية: نخدم واجهة النظام من نفس السيرفر (رابط واحد فقط، بدون GitHub Pages)
+// الصفحة الرئيسية: نخدم واجهة النظام من نفس السيرفر، مع حقن المفتاح من متغير البيئة
+// حتى لا تظهر صفحة المصادقة لأي مستخدم أبداً — المفتاح لا يُكتب في GitHub
 app.get("/", (req, res) => {
   const f = path.join(__dirname, "index.html");
-  if (fs.existsSync(f)) return res.sendFile(f);
-  return res.status(404).send("index.html غير موجود داخل الحاوية - تأكد أن Dockerfile ينسخ كل الملفات (COPY . .) وأن index.html مرفوع في المستودع");
+  if (!fs.existsSync(f)) return res.status(404).send("index.html غير موجود داخل الحاوية - تأكد أن Dockerfile ينسخ كل الملفات (COPY . .) وأن index.html مرفوع في المستودع");
+  let html = fs.readFileSync(f, "utf8");
+  const key = String(process.env.QAT_API_KEY || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "");
+  html = html.split("__QAT_API_KEY__").join(key);
+  res.type("html").send(html);
 });
 
 app.get("/api/state", auth, async (req, res) => {
