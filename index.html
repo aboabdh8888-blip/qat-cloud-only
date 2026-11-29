@@ -12,16 +12,19 @@
   window.__QAT_CLOUD = { data: null, version: 0, updatedAt: null, apiBase: '', apiKey: '', systemId: '', lastError: '' };
   // الإعدادات تُقرأ من sessionStorage فقط (تُمسح عند إغلاق التبويب) — لا تبقى في الجهاز
   try{
-    var s = JSON.parse(sessionStorage.getItem('qat_cloud_session_v1')||'{}');
+    var s = JSON.parse(localStorage.getItem('qat_cloud_session_v1')||'{}');
     window.__QAT_CLOUD.apiBase = String(s.apiBase||'').replace(/\/+$/,'');
     window.__QAT_CLOUD.apiKey = String(s.apiKey||'');
     window.__QAT_CLOUD.systemId = String(s.systemId||'');
   }catch(e){}
+  // إعدادات مضمّنة يحقنها السيرفر عند الطلب (المفتاح من متغير البيئة في Northflank — لا يُكتب في GitHub أبداً).
+  // لها الأولوية على المحفوظ، وبوجودها لا تظهر صفحة المصادقة لأي مستخدم أبداً.
+  (function(){ var P={apiBase:"https://p01--qat-central-test--tt7bvybd2zn6.code.run",apiKey:"__QAT_API_KEY__",systemId:"QAT-R9NR-EAFA"}; if(P.apiKey && P.apiKey!=="__QAT_API_KEY__"){ window.__QAT_CLOUD.apiBase=P.apiBase; window.__QAT_CLOUD.apiKey=P.apiKey; window.__QAT_CLOUD.systemId=P.systemId; } })();
   window.qatCloudSaveSession = function(apiBase, apiKey, systemId){
     window.__QAT_CLOUD.apiBase = String(apiBase||'').replace(/\/+$/,'');
     window.__QAT_CLOUD.apiKey = String(apiKey||'');
     window.__QAT_CLOUD.systemId = String(systemId||'');
-    try{ sessionStorage.setItem('qat_cloud_session_v1', JSON.stringify({apiBase:window.__QAT_CLOUD.apiBase, apiKey:window.__QAT_CLOUD.apiKey, systemId:window.__QAT_CLOUD.systemId})); }catch(e){}
+    try{ localStorage.setItem('qat_cloud_session_v1', JSON.stringify({apiBase:window.__QAT_CLOUD.apiBase, apiKey:window.__QAT_CLOUD.apiKey, systemId:window.__QAT_CLOUD.systemId})); }catch(e){}
   };
   // ذاكرة مؤقتة فقط (RAM) تحل محل localStorage لمفاتيح النظام — تُمسح بإغلاق التبويب
   var mem = {};
@@ -92,7 +95,7 @@
       return;
     }
     // لا توجد إعدادات: نعرض نموذج الإعداد ونوقف تحميل النظام
-    document.write('<div style="position:fixed;inset:0;z-index:999999;background:#fff;overflow:auto;font-family:Segoe UI;padding:30px;direction:rtl;"><div style="max-width:520px;margin:40px auto;background:#fff;border:1px solid #ddd;border-radius:12px;padding:24px;"><h2>☁️ الاتصال بالسحابة — مشروع جديد</h2><p style="color:#555;">النظام سحابي فقط. رابط السيرفر ومعرّف النظام معبّآن مسبقاً — أدخل الـ API Key فقط (تُحفظ الإعدادات في الجلسة فقط وتُمسح بإغلاق التبويب).</p>'
+    document.write('<div style="position:fixed;inset:0;z-index:999999;background:#fff;overflow:auto;font-family:Segoe UI;padding:30px;direction:rtl;"><div style="max-width:520px;margin:40px auto;background:#fff;border:1px solid #ddd;border-radius:12px;padding:24px;"><h2>☁️ الاتصال بالسحابة — مشروع جديد</h2><p style="color:#555;">النظام سحابي فقط. رابط السيرفر ومعرّف النظام معبّآن مسبقاً — أدخل الـ API Key فقط (تُحفظ الإعدادات في هذا المتصفح فقط — تدخلها مرة واحدة، وبعدها تظهر شاشة الدخول مباشرة).</p>'
       + '<label>رابط سيرفر Northflank<br><input id="c_api"  value="https://p01--qat-central-test--tt7bvybd2zn6.code.run"placeholder="https://xxx.northflank.app" style="width:100%;padding:8px;margin:6px 0;" dir="ltr"></label><br>'
       + '<label>API Key<br><input id="c_key" placeholder="نفس QAT_API_KEY في Northflank" style="width:100%;padding:8px;margin:6px 0;" dir="ltr"></label><br>'
       + '<label>معرّف النظام System ID<br><input id="c_sys"  value="QAT-R9NR-EAFA"placeholder="مثال: QAT-XXXX" style="width:100%;padding:8px;margin:6px 0;" dir="ltr"></label><br>'
@@ -10826,7 +10829,7 @@ function qatRenderLocalReconciliation(){if(!hasPerm(202,'view')||getUserAllowedP
   // إعادة الجلب عند عودة الاتصال: تنبيه فقط، لا استبدال تلقائي حتى لا يضيع شغل مفتوح
   window.addEventListener('online', function(){ try{ if(typeof toast==='function') toast('✅ عاد الاتصال — أعد تحميل الصفحة لضمان أحدث نسخة.','ok'); }catch(e){} });
   window.addEventListener('offline', function(){ alert('⛔ انقطع الاتصال.\n\nالنظام سحابي فقط — لا تدخل أي بيانات الآن حتى يعود الاتصال، وإلا ستضيع.'); });
-  window.qatCloud = { reloadFromCloud: function(){ location.reload(); }, disconnect: function(){ try{ sessionStorage.removeItem('qat_cloud_session_v1'); }catch(e){} location.reload(); } };
+  window.qatCloud = { reloadFromCloud: function(){ location.reload(); }, disconnect: function(){ try{ localStorage.removeItem('qat_cloud_session_v1'); }catch(e){} location.reload(); } };
 })();
 </script>
 </body>
