@@ -23,7 +23,7 @@ app.get("/api/state", auth, async (req, res) => {
   try {
     const r = await pool.query("SELECT data, version FROM qat_state WHERE system_id=$1", [system_id]);
     if (r.rows.length === 0) return res.json({ found: false, data: null, version: 0 });
-    return res.json({ found: true, data: r.rows[0].data, version: r.rows[0].version });
+    return res.json({ found: true, data: r.rows[0].data, version: Number(r.rows[0].version) });
   } catch (e) { console.error(e); return res.status(500).json({ error: e.message }); }
 });
 
@@ -38,7 +38,7 @@ app.post("/api/state", auth, async (req, res) => {
       await pool.query("INSERT INTO qat_state_history(system_id, data, version) VALUES($1,$2,1)", [system_id, data]);
       return res.json({ ok: true, version: 1 });
     }
-    const nv = r.rows[0].version + 1;
+    const nv = Number(r.rows[0].version) + 1; // BIGINT يرجع نصاً من pg — نحوّله رقماً قبل الجمع
     await pool.query("UPDATE qat_state SET data=$2, version=$3, updated_at=now() WHERE system_id=$1", [system_id, data, nv]);
     await pool.query("INSERT INTO qat_state_history(system_id, data, version) VALUES($1,$2,$3)", [system_id, data, nv]);
     return res.json({ ok: true, version: nv });
